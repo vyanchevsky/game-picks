@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Picks</title>
+<style>
+  :root { --bg:#12141a; --card:#1c1f29; --text:#e8eaf0; --muted:#8b91a3; --accent:#7c9cff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.4 system-ui,sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:28px 20px 8px; max-width:1200px; margin:auto; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }
+  h1 { margin:0; font-size:26px; }
+  select, input { background:var(--card); color:var(--text); border:1px solid #30354a; border-radius:8px; padding:8px 10px; font:inherit; }
+  .controls { display:flex; gap:8px; }
+  #grid { max-width:1200px; margin:auto; padding:16px 20px 40px; display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:18px; }
+  .card { background:var(--card); border-radius:12px; overflow:hidden; text-decoration:none; color:inherit; display:flex; flex-direction:column; transition:transform .15s, box-shadow .15s; }
+  .card:hover { transform:translateY(-4px); box-shadow:0 10px 24px #0008; }
+  .card img { width:100%; aspect-ratio:3/4; object-fit:cover; background:#2a2e3d; display:block; }
+  .body { padding:12px 14px 14px; display:flex; flex-direction:column; gap:8px; }
+  .title { font-weight:600; font-size:15px; }
+  .row { display:flex; justify-content:space-between; font-size:13px; color:var(--muted); }
+  .time { color:var(--accent); font-weight:600; font-size:15px; }
+  .by b { color:var(--text); font-weight:500; }
+  #msg { text-align:center; color:var(--muted); padding:40px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎮 Game Picks</h1>
+  <div class="controls">
+    <input id="q" type="search" placeholder="Search…">
+    <select id="sort">
+      <option value="new">Newest</option>
+      <option value="short">Shortest</option>
+      <option value="long">Longest</option>
+      <option value="name">Name</option>
+    </select>
+  </div>
+</header>
+<div id="msg">Loading…</div>
+<div id="grid"></div>
+<script>
+const SHEET = '1JEI1dxbdv_UhdBHqfJu8O17i0SkJZv4L1kQN0LKk4yU';
+let games = [];
+
+function parseCSV(t) {
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i+1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n') { row.push(f); rows.push(row); row = []; f = ''; }
+    else if (c !== '\r') f += c;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  return rows;
+}
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = h => h == null ? '—' : (h < 1 ? Math.round(h * 60) + ' min' : h + ' h');
+
+async function load() {
+  const [csv, hltb] = await Promise.all([
+    fetch(`https://docs.google.com/spreadsheets/d/${SHEET}/gviz/tq?tqx=out:csv`).then(r => r.text()),
+    fetch('hltb.json').then(r => r.json()).catch(() => ({})),
+  ]);
+  games = parseCSV(csv).slice(1).filter(r => r[1]).map((r, i) => {
+    const id = (r[1].match(/game\/(\d+)/) || [])[1];
+    const info = hltb[id] || {};
+    return { i, id, url: r[1].trim(), by: r[2], name: info.name || r[3] || 'Game ' + id, ...info };
+  });
+  document.getElementById('msg').remove();
+  render();
+}
+
+function render() {
+  const q = document.getElementById('q').value.toLowerCase();
+  const sort = document.getElementById('sort').value;
+  const list = games.filter(g => g.name.toLowerCase().includes(q) || (g.by || '').toLowerCase().includes(q));
+  list.sort({
+    new: (a, b) => b.i - a.i,
+    short: (a, b) => (a.main ?? 1e9) - (b.main ?? 1e9),
+    long: (a, b) => (b.main ?? -1) - (a.main ?? -1),
+    name: (a, b) => a.name.localeCompare(b.name),
+  }[sort]);
+  document.getElementById('grid').innerHTML = list.map(g => `
+    <a class="card" href="${esc(g.url)}" target="_blank" rel="noopener">
+      <img src="${esc(g.image || '')}" alt="" loading="lazy" referrerpolicy="no-referrer">
+      <div class="body">
+        <div class="title">${esc(g.name)}</div>
+        <div class="row"><span>Main story</span><span class="time">${fmt(g.main)}</span></div>
+        <div class="row"><span>Completionist</span><span>${fmt(g.full)}</span></div>
+        <div class="row by">Added by&nbsp;<b>${esc(g.by)}</b></div>
+      </div>
+    </a>`).join('');
+}
+document.getElementById('q').oninput = render;
+document.getElementById('sort').onchange = render;
+load().catch(e => document.getElementById('msg').textContent = 'Failed to load: ' + e.message);
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+{
+  "6472": {
+    "name": "Need for Speed: Carbon",
+    "image": "https://howlongtobeat.com/games/6472_Need_for_Speed_Carbon.jpg",
+    "main": 11.2,
+    "extra": 13.3,
+    "full": 20.2,
+    "all": 12.5
+  },
+  "8516": {
+    "name": "Sid Meier's Pirates!",
+    "image": "https://howlongtobeat.com/games/Sid_Meiers_Pirates!_(2004)_Coverart.png",
+    "main": 10.1,
+    "extra": 14.2,
+    "full": 18.3,
+    "all": 13.4
+  },
+  "9119": {
+    "name": "Star Wars: Republic Commando",
+    "image": "https://howlongtobeat.com/games/9119_Star_Wars_Republic_Commando.jpg",
+    "main": 8.7,
+    "extra": 9.9,
+    "full": 10.2,
+    "all": 9.1
+  },
+  "10387": {
+    "name": "To the Moon",
+    "image": "https://howlongtobeat.com/games/10387_To_the_Moon.jpg",
+    "main": 4.1,
+    "extra": 4.5,
+    "full": 4.6,
+    "all": 4.3
+  },
+  "30385": {
+    "name": "Undertale",
+    "image": "https://howlongtobeat.com/games/30385_Undertale.png",
+    "main": 7,
+    "extra": 11.3,
+    "full": 20.7,
+    "all": 10.2
+  },
+  "57514": {
+    "name": "Devil May Cry 5",
+    "image": "https://howlongtobeat.com/games/57514_Devil_May_Cry_5.jpg",
+    "main": 11.1,
+    "extra": 16.9,
+    "full": 78.8,
+    "all": 13.6
+  },
+  "61882": {
+    "name": "Return of the Obra Dinn",
+    "image": "https://howlongtobeat.com/games/61882_Return_of_the_Obra_Dinn.jpg",
+    "main": 8.2,
+    "extra": 9.5,
+    "full": 10.5,
+    "all": 9.7
+  },
+  "108941": {
+    "name": "Warhammer 40,000: Rogue Trader",
+    "image": "https://howlongtobeat.com/games/108941_Warhammer_40000_Rogue_Trader.jpg",
+    "main": 74.2,
+    "extra": 104.9,
+    "full": 157.7,
+    "all": 107.6
+  }
+}
