@@ -1,1 +1,65 @@
-{}
+{
+  "5905": {
+    "name": "Metal Gear Rising: Revengeance",
+    "image": "https://media.rawg.io/media/games/8e6/8e699e91cf77c2060b6d515e2135b1b1.jpg",
+    "main": 6,
+    "full": null,
+    "source": "rawg"
+  },
+  "6472": {
+    "name": "Need For Speed Carbon",
+    "image": "https://media.rawg.io/media/games/35f/35f815a22c4678b4fe76073f0f56df8e.jpg",
+    "main": 20,
+    "full": null,
+    "source": "rawg"
+  },
+  "8516": {
+    "name": "Sid Meier's Pirates!",
+    "image": "https://media.rawg.io/media/games/7ca/7ca90d463ea0c0252e7d01afe897ffa8.jpg",
+    "main": 1,
+    "full": null,
+    "source": "rawg"
+  },
+  "9119": {
+    "name": "Star Wars: Republic Commando",
+    "image": "https://media.rawg.io/media/games/b1d/b1de33eca64ad293702d9554f5ac5cd5.jpg",
+    "main": 1,
+    "full": null,
+    "source": "rawg"
+  },
+  "10387": {
+    "name": "To the Moon",
+    "image": "https://media.rawg.io/media/games/fae/faebf3c8cbf30db3f46bfbecf6ada3d6.jpg",
+    "main": 4,
+    "full": null,
+    "source": "rawg"
+  },
+  "30385": {
+    "name": "Undertale",
+    "image": "https://media.rawg.io/media/games/ffe/ffed87105b14f5beff72ff44a7793fd5.jpg",
+    "main": 5,
+    "full": null,
+    "source": "rawg"
+  },
+  "57514": {
+    "name": "Devil May Cry 5",
+    "image": "https://media.rawg.io/media/games/9fb/9fbf956a16249def7625ab5dc3d09515.jpg",
+    "main": 9,
+    "full": null,
+    "source": "rawg"
+  },
+  "61882": {
+    "name": "Return Of The Obra Dinn",
+    "image": "https://media.rawg.io/media/games/052/052f9afc7aaeea3e2c5d46eafa92c64e.jpg",
+    "main": 5,
+    "full": null,
+    "source": "rawg"
+  },
+  "108941": {
+    "name": "Warhammer 40,000: Rogue Trader",
+    "image": "https://media.rawg.io/media/games/edf/edf3bd3ffa486f5d6a84bda020765839.jpg",
+    "main": 9,
+    "full": null,
+    "source": "rawg"
+  }
+}
