@@ -13,7 +13,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node fetch-hltb.mjs
+      - run: node update-games.mjs
+        env:
+          RAWG_KEY: ${{ secrets.RAWG_KEY }}
       - name: Commit changes
         if: always()
         run: |

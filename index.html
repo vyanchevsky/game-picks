@@ -21,6 +21,8 @@
   .row { display:flex; justify-content:space-between; font-size:13px; color:var(--muted); }
   .time { color:var(--accent); font-weight:600; font-size:15px; }
   .by b { color:var(--text); font-weight:500; }
+  footer { text-align:center; color:var(--muted); font-size:13px; padding:0 20px 30px; }
+  footer a { color:var(--accent); }
   #msg { text-align:center; color:var(--muted); padding:40px; }
 </style>
 </head>
@@ -39,6 +41,7 @@
 </header>
 <div id="msg">Loading…</div>
 <div id="grid"></div>
+<footer>Times: <a href="https://howlongtobeat.com">HowLongToBeat</a> · Covers for newer games: <a href="https://rawg.io">RAWG</a></footer>
 <script>
 const SHEET = '1JEI1dxbdv_UhdBHqfJu8O17i0SkJZv4L1kQN0LKk4yU';
 let games = [];
@@ -88,8 +91,8 @@ function render() {
       <img src="${esc(g.image || '')}" alt="" loading="lazy" referrerpolicy="no-referrer">
       <div class="body">
         <div class="title">${esc(g.name)}</div>
-        <div class="row"><span>Main story</span><span class="time">${fmt(g.main)}</span></div>
-        <div class="row"><span>Completionist</span><span>${fmt(g.full)}</span></div>
+        <div class="row"><span>${g.source === 'rawg' ? 'Avg. playtime' : 'Main story'}</span><span class="time">${fmt(g.main)}</span></div>
+        ${g.source === 'rawg' ? '' : `<div class="row"><span>Completionist</span><span>${fmt(g.full)}</span></div>`}
         <div class="row by">Added by&nbsp;<b>${esc(g.by)}</b></div>
       </div>
     </a>`).join('');
