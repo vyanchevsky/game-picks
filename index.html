@@ -122,18 +122,41 @@ function parseCSV(t) {
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt = h => h == null ? '—' : (h < 1 ? Math.round(h * 60) + ' min' : h + ' h');
 
-async function load() {
-  const [csv, hltb] = await Promise.all([
-    fetch(`https://docs.google.com/spreadsheets/d/${SHEET}/gviz/tq?tqx=out:csv`).then(r => r.text()),
-    fetch('hltb.json').then(r => r.json()).catch(() => ({})),
-  ]);
-  games = parseCSV(csv).slice(1).filter(r => r[1]).map((r, i) => {
-    const id = (r[1].match(/game\/(\d+)/) || [])[1];
-    const info = hltb[id] || {};
-    return { i, id, url: r[1].trim(), by: r[2], name: info.name || r[3] || 'Game ' + id, ...info };
-  });
-  document.getElementById('msg').remove();
-  render();
+let metadata = {};
+let refreshing = false;
+async function fetchData(url) {
+  const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(20000) });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response;
+}
+
+async function refreshGames() {
+  if (refreshing) return;
+  refreshing = true;
+  const msg = document.getElementById('msg');
+  try {
+    const [csv, info] = await Promise.all([
+      fetchData(`https://docs.google.com/spreadsheets/d/${SHEET}/gviz/tq?tqx=out:csv`).then(r => r.text()),
+      fetchData('hltb.json').then(r => r.json()).catch(() => metadata),
+    ]);
+    const rows = parseCSV(csv);
+    if (!rows[0]?.[1] || csv.trimStart().startsWith('<')) throw new Error('Invalid sheet response');
+    if (info && typeof info === 'object' && !Array.isArray(info)) metadata = info;
+    const next = rows.slice(1).filter(r => /^https?:\/\//i.test(r[1]?.trim())).map((r, i) => {
+      const id = r[1].match(/game\/(\d+)/)?.[1];
+      const game = metadata[id] || {};
+      return { i, id, url: r[1].trim(), by: r[2], name: game.name || r[3] || 'Game ' + id, ...game };
+    });
+    if (!msg && JSON.stringify(next) === JSON.stringify(games)) return;
+    games = next;
+    msg?.remove();
+    render();
+  } catch (error) {
+    if (msg) msg.textContent = 'Could not load games. Retrying in 60 seconds…';
+    console.warn('Game refresh failed', error);
+  } finally {
+    refreshing = false;
+  }
 }
 
 function render() {
@@ -162,7 +185,8 @@ function render() {
 }
 document.getElementById('q').oninput = render;
 document.getElementById('sort').onchange = render;
-load().catch(e => document.getElementById('msg').textContent = 'Failed to load: ' + e.message);
+refreshGames();
+setInterval(refreshGames, 60_000);
 </script>
 </body>
 </html>
