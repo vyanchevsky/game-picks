@@ -11,7 +11,8 @@
   header { padding:28px 20px 8px; max-width:1200px; margin:auto; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }
   h1 { margin:0; font-size:26px; }
   select, input { background:var(--card); color:var(--text); border:1px solid #30354a; border-radius:8px; padding:8px 10px; font:inherit; }
-  .controls { display:flex; gap:8px; }
+  .controls { display:flex; gap:8px; flex-wrap:wrap; }
+  #q { min-width:0; flex:1; }
   #grid { max-width:1200px; margin:auto; padding:16px 20px 40px; display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:18px; }
   .card { background:var(--card); border-radius:12px; overflow:hidden; text-decoration:none; color:inherit; display:flex; flex-direction:column; transition:transform .15s, box-shadow .15s; }
   .card:hover { transform:translateY(-4px); box-shadow:0 10px 24px #0008; }
@@ -25,11 +26,13 @@
   footer a { color:var(--accent); }
   #msg { text-align:center; color:var(--muted); padding:40px; }
 </style>
+<link rel="stylesheet" href="wheel.css">
 </head>
 <body>
 <header>
   <h1>🎮 Game Picks</h1>
   <div class="controls">
+    <button id="openWheel" disabled aria-haspopup="dialog"><span aria-hidden="true">✳</span> Spin wheel</button>
     <input id="q" type="search" placeholder="Search…">
     <select id="sort">
       <option value="new">Newest</option>
@@ -42,6 +45,63 @@
 <div id="msg">Loading…</div>
 <div id="grid"></div>
 <footer>Times: <a href="https://howlongtobeat.com">HowLongToBeat</a></footer>
+<dialog id="picker" aria-label="Game wheel">
+  <div class="wheelBar">
+    <button id="closeWheel" aria-label="Game Picks — return to game list" title="Return to game list">🎮 Game Picks</button>
+    <div role="tablist" aria-label="Game picker" class="wheelTabs">
+      <button role="tab" id="wheelTab" aria-selected="true" aria-controls="wheelPanel">Wheel</button>
+      <button role="tab" id="historyTab" aria-selected="false" aria-controls="historyPanel" tabindex="-1">History</button>
+    </div>
+  </div>
+  <div class="wheelLayout" id="wheelPanel" role="tabpanel" aria-labelledby="wheelTab">
+    <section class="panel roster">
+      <div class="rosterHeader">
+        <h2 id="count"></h2>
+        <button id="openSettings" aria-label="Wheel settings" aria-haspopup="dialog" title="Wheel settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 2h4l.5 2.4 1.6.7 2.1-1.4 2.1 2.1-1.4 2.1.7 1.6L22 10v4l-2.4.5-.7 1.6 1.4 2.1-2.1 2.1-2.1-1.4-1.6.7L14 22h-4l-.5-2.4-1.6-.7-2.1 1.4-2.1-2.1 1.4-2.1-.7-1.6L2 14v-4l2.4-.5.7-1.6-1.4-2.1 2.1-2.1 2.1 1.4 1.6-.7Z"/>
+            <circle cx="12" cy="12" r="3.6"/>
+          </svg>
+        </button>
+      </div>
+      <div id="entries"></div>
+    </section>
+    <div class="stage">
+      <div class="disc">
+        <canvas width="1600" height="1600" aria-hidden="true"></canvas>
+        <button id="spin">Spin</button>
+      </div>
+    </div>
+    <section class="panel details">
+      <h2 id="phase"></h2>
+      <div id="preview"></div>
+    </section>
+  </div>
+  <section id="historyPanel" role="tabpanel" aria-labelledby="historyTab" tabindex="0" hidden>
+    <div class="historyContent">
+      <h2>Spin history</h2>
+      <p id="historyNote"></p>
+      <ol id="spinResults" reversed></ol>
+    </div>
+  </section>
+  <div id="winner" role="status"></div>
+  <dialog id="wheelSettings" aria-labelledby="settingsTitle">
+    <form method="dialog">
+      <h2 id="settingsTitle">Wheel settings</h2>
+      <label class="wheelOption">Ticking sound <input id="tickSound" type="checkbox" checked></label>
+      <label class="wheelOption">Randomize spin time <input id="randomTime" type="checkbox"></label>
+      <div class="timeLabel">Spin time <output id="seconds" for="spinTime minTime maxTime"></output></div>
+      <input id="spinTime" aria-label="Spin time" type="range" min="5" max="60" step="1" value="15" autofocus>
+      <div id="timeRange" hidden>
+        <input id="minTime" aria-label="Minimum spin time" type="range" min="5" max="60" value="10">
+        <input id="maxTime" aria-label="Maximum spin time" type="range" min="5" max="60" value="30">
+      </div>
+      <div class="limits"><span>5 sec</span><span>60 sec</span></div>
+      <button>Done</button>
+    </form>
+  </dialog>
+</dialog>
+<script src="wheel.js"></script>
 <script>
 const SHEET = '1JEI1dxbdv_UhdBHqfJu8O17i0SkJZv4L1kQN0LKk4yU';
 let games = [];
@@ -86,6 +146,9 @@ function render() {
     long: (a, b) => (b.main ?? -1) - (a.main ?? -1),
     name: (a, b) => a.name.localeCompare(b.name),
   }[sort]);
+  const wheel = document.getElementById('openWheel');
+  wheel.disabled = !list.length;
+  wheel.onclick = () => openPicker(list);
   document.getElementById('grid').innerHTML = list.map(g => `
     <a class="card" href="${esc(g.url)}" target="_blank" rel="noopener">
       <img src="${esc(g.image || '')}" alt="" loading="lazy" referrerpolicy="no-referrer">
